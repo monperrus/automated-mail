@@ -17,6 +17,7 @@ import subprocess
 import sys
 from collections import Counter
 from collections.abc import Callable, Iterator
+from datetime import UTC, datetime, timedelta
 from email.message import Message
 from pathlib import Path
 from types import SimpleNamespace
@@ -183,13 +184,8 @@ def compare(
                 bad.append(f"{where} {row_id}")
 
     for name, row_id, headers in rows:
-        msg = Message()
-        for k, v in headers:
-            msg[k] = v
-        flat = {k.lower(): v for k, v in headers}
-        whole = str(msg.get("From") or "")
-        sender = email.utils.parseaddr(" ".join(whole.split()))[1].lower()
-        fake = SimpleNamespace(headers=flat, from_addr=sender, body="x", recipients=[], date=None)
+        msg, fake = message(headers), for_mailauto(headers)
+        flat, sender, whole = fake.headers, fake.from_addr, str(msg.get("From") or "")
         b, a = skip(fake, deny=set()), new_mailauto(flat, sender)
         record(f"{name} mailauto", row_id, b, a, explain_mailauto(b, a, {**flat, "from": sender}))
         x, y = auto(msg), new_majordomo(msg)
@@ -199,9 +195,11 @@ def compare(
     return n, bad
 
 
-def main() -> int:
-    from datetime import UTC, datetime, timedelta
+Headers = list[tuple[str, str]]
 
+
+def load_old() -> tuple[SimpleNamespace, SimpleNamespace]:
+    """The old rules of mailauto and of majordomo."""
     config = SimpleNamespace(OWN_ADDRESSES=frozenset())
     mailauto = old(
         MAILAUTO,
@@ -220,6 +218,42 @@ def main() -> int:
         },
         {"re": re, "email": email},
     )
+    return mailauto, majordomo
+
+
+def message(headers: Headers) -> Message:
+    msg = Message()
+    for k, v in headers:
+        msg[k] = v
+    return msg
+
+
+def for_mailauto(headers: Headers) -> SimpleNamespace:
+    """The mail as mailauto's parser gives it, reduced to what the header rules read."""
+    whole = str(message(headers).get("From") or "")
+    return SimpleNamespace(
+        headers={k.lower(): v for k, v in headers},
+        from_addr=email.utils.parseaddr(" ".join(whole.split()))[1].lower(),
+        body="x",
+        recipients=[],
+        date=None,
+    )
+
+
+def old_rules() -> tuple[Callable[[Headers], bool], Callable[[Headers], bool]]:
+    """Does each project, before the library, call a mail with these headers automatic?"""
+    mailauto, majordomo = load_old()
+
+    def by_majordomo(headers: Headers) -> bool:
+        msg = message(headers)
+        named = majordomo.NO_REPLY_RE.search(str(msg.get("From") or ""))
+        return bool(named or majordomo.is_auto_reply_email(msg))
+
+    return lambda h: mailauto.skip_reason(for_mailauto(h), deny=set()) is not None, by_majordomo
+
+
+def main() -> int:
+    mailauto, majordomo = load_old()
     rows = [("cases", i, h) for i, h in cases()]
     with DATA.open() as f:
         for r in map(json.loads, f):
