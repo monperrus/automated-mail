@@ -27,7 +27,7 @@ Rule = Callable[[Row], bool]
 def rate(
     rows: list[tuple[float, Row]], of: Callable[[Row], bool], having: Rule
 ) -> tuple[float, int]:
-    """The weighted share of `having` among the rows where `of` holds, and the number of those rows."""
+    """The weighted share of `having` among the rows where `of` holds, and their number."""
     base = [(w, r) for w, r in rows if of(r)]
     total = sum(w for w, _ in base)
     return (sum(w for w, r in base if having(r)) / total if total else float("nan")), len(base)

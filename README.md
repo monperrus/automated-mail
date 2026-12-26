@@ -51,4 +51,4 @@ Headers can lie or be missing: a template sent like an ordinary mail is not foun
 ## Development
 
 `pip install -e '.[dev]'`, then `pytest`, `mypy automated_mail`, `ruff check .`. The fixtures in `tests/` are invented.
-`build_data.py`, `label.py` and `compare.py` evaluate the rules on private mail that is not in this repository.
+`build_data.py`, `label.py`, `score.py` and `compare.py` evaluate the rules on private mail that is not in this repository.
