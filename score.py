@@ -70,8 +70,8 @@ def main() -> int:
     weighted = weigh(rows, labels)
     out = {}
     for name, rule in rules.items():
-        precision, n = rate(weighted, rule, lambda r: r["label"] == "automatic")
-        recall, m = rate(weighted, lambda r: r["label"] == "automatic", rule)
+        precision, n = rate(weighted, rule, lambda r: r["label"] in label.NOT_PERSONAL)
+        recall, m = rate(weighted, lambda r: r["label"] in label.NOT_PERSONAL, rule)
         out[name] = {
             "precision": round(precision, 4),
             "flagged_labels": n,
@@ -82,7 +82,9 @@ def main() -> int:
     wrong = [
         r["id"] for _, r in weighted if rules["library, strong"](r) and r["label"] == "personal"
     ]
-    missed = [r["id"] for _, r in weighted if r["label"] == "automatic" and not signals(as_dict(r))]
+    missed = [
+        r["id"] for _, r in weighted if r["label"] in label.NOT_PERSONAL and not signals(as_dict(r))
+    ]
     print(json.dumps({"strong_but_personal": wrong, "automatic_without_signal": missed}))
     best_old = max(out["old mailauto"]["recall"], out["old majordomo"]["recall"])
     met = (

@@ -64,6 +64,13 @@ def test_score_met(world, capsys):
     assert out[2]["recall"] == 0.6667
 
 
+def test_agentic_and_spam_count_as_automatic(world, capsys):
+    world({"none": "personal", "weak": "agentic", "one_family": "spam"})
+    assert score.main() == 0
+    out = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
+    assert (out[1]["precision"], out[1]["recall"]) == (1.0, 1.0)
+
+
 def test_score_missed_and_incomplete(world, capsys):
     assert score.main() == 2
     world({"none": "personal", "one_family": "personal"})

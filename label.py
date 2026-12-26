@@ -41,7 +41,9 @@ WEAK = re.compile(
     r"x-mailgun-sid|x-mc-user|x-csa-complaints)$"
 )
 SHOWN = ("from", "reply-to", "to", "cc", "subject", "date")
-KEYS = {"p": "personal", "a": "automatic", "u": "unsure"}
+KEYS = {"p": "personal", "a": "automatic", "g": "agentic", "s": "spam", "u": "unsure"}
+# No person wrote it to its reader. The labels of 2026-12-26 say "automatic" for all three.
+NOT_PERSONAL = frozenset({"automatic", "agentic", "spam"})
 
 
 def families(row: dict) -> set[str]:
@@ -163,6 +165,8 @@ def main() -> int:
     print(
         "personal: a person wrote this to you, or to a few people with you (also through a tool).\n"
         "automatic: notification, newsletter, mass mail, mailing list, invitation, auto-reply.\n"
+        "agentic: an AI agent wrote and sent it.\n"
+        "spam: unsolicited mail, whoever or whatever wrote it.\n"
     )
     for n, r in enumerate(todo, len(ask) - len(todo) + 1):
         h: dict[str, str] = {}
@@ -172,7 +176,11 @@ def main() -> int:
         for k in SHOWN:
             if h.get(k):
                 print(f"  {k + ':':<10}{h[k]}")
-        while (c := input("  [p]ersonal [a]utomatic [u]nsure [q]uit > ").strip().lower()) not in (
+        while (
+            c := input("  [p]ersonal [a]utomatic a[g]entic [s]pam [u]nsure [q]uit > ")
+            .strip()
+            .lower()
+        ) not in (
             *KEYS,
             "q",
         ):
