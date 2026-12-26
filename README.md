@@ -38,7 +38,7 @@ automatic (robot: from)
 | `calendar` | strong | Content-Type `text/calendar`, calendar Content-Class |
 | `list` | strong | List-Id, List-Post, Precedence `bulk`, `list` or `junk` |
 | `robot` | strong | sender address no-reply, do-not-reply, bounces, notifications, newsletter |
-| `service` | weak | List-Unsubscribe, X-Auto-Response-Suppress, Feedback-ID and the other `CAMPAIGN_HEADERS` |
+| `service` | weak | List-Unsubscribe, X-Auto-Response-Suppress other than `None`, Feedback-ID and the other `CAMPAIGN_HEADERS` |
 
 - **strong**: no person wrote this to its reader. `Verdict.automatic` is true.
 - **weak**: sent through a service. People also write through such services, so `automatic` stays false, and `kind` and `reason`
