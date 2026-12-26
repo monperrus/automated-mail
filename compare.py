@@ -107,6 +107,8 @@ def explain_mailauto(before: str | None, after: str | None, headers: dict[str, s
         return "found through a header that mailauto did not read: " + after.partition(": ")[2]
     if before is None and after == "robot sender" and WIDER_NO_REPLY.search(headers["from"]):
         return "sender spelled no_reply, no.reply, do_not_reply...: majordomo's pattern knew them"
+    if before is None and after == "robot sender" and re.search(r"reply\+", headers["from"], re.I):
+        return "sender no-reply+tag: majordomo's pattern knew them"
     return explain_no(before is not None, after is not None, headers.get("auto-submitted"))
 
 

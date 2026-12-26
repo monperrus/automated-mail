@@ -79,7 +79,10 @@ _PRESENT: dict[str, tuple[Kind, Strength]] = {
 
 _BOUNCER = re.compile(r"(^|[.\-_])(mailer-daemon|postmaster)([.\-_@]|$)", re.I)
 _NO_REPLY = r"no[-_.]?reply|do[-_.]?not[-_.]?reply"
-_ROBOT = re.compile(rf"(^|[.\-_])({_NO_REPLY}|bounces?|notifications?|newsletter)([.\-_@]|$)", re.I)
+_ROBOT = re.compile(  # "no-reply+tag" is as automatic as "no-reply"
+    rf"(^|[.\-_])(({_NO_REPLY})([.\-_@+]|$)|(bounces?|notifications?|newsletter)([.\-_@]|$))",
+    re.I,
+)
 _NO_REPLY_START = re.compile(rf"(^|<)({_NO_REPLY})\b", re.I)
 _COMMENT = re.compile(r"\([^()]*\)")
 _ANGLE = re.compile(r"<([^<>\s]+@[^<>\s]+)>")
