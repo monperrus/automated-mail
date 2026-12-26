@@ -67,6 +67,8 @@ def test_fixture(name, automatic, kind, headers, policy):
         ("List-Post", "NO", "list"),
         ("List-Unsubscribe", "<mailto:u@x.example>", "service"),
         ("X-Auto-Response-Suppress", "OOF", "service"),
+        ("X-Auto-Response-Suppress", "None", None),
+        ("X-Auto-Response-Suppress", "", "service"),
         ("Content-Type", "TEXT/CALENDAR; method=REPLY", "calendar"),
         ("Content-Type", "text/plain", None),
         ("Content-Class", "urn:content-classes:calendarmessage", "calendar"),

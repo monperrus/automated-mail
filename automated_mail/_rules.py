@@ -132,9 +132,11 @@ def _items(msg: Message | Mapping[str, str]) -> Iterable[tuple[str, object]]:
 
 
 def _signal(name: str, value: str) -> tuple[Kind, Strength] | None:
+    low = value.lower()
+    if name == "x-auto-response-suppress" and low == "none":  # Exchange: suppress nothing
+        return None
     if name in _PRESENT:
         return _PRESENT[name]
-    low = value.lower()
     if name == "auto-submitted":  # RFC 3834: a keyword, then optional parameters; comments anywhere
         keyword = _COMMENT.sub(" ", low).partition(";")[0].strip()
         return (Kind.AUTO_REPLY, Strength.STRONG) if keyword not in ("", "no") else None
