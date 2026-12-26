@@ -1,0 +1,7 @@
+plan-*.md
+__pycache__/
+.venv/
+/data
+*.egg-info/
+.coverage
+dist/

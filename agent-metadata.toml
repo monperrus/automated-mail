@@ -1,0 +1,2 @@
+[roles."automated-mail"]
+scope = "build and test the header-based detector of automatic mail; adopt it in mailauto; open the pull request that adopts it in majordomo"
